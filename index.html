@@ -1,0 +1,2053 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Memo Workspace</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#236f63">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #687789;
+      --line: #d9e0e8;
+      --paper: #fffdf7;
+      --panel: #f7f9fb;
+      --green: #236f63;
+      --green-soft: #dceee9;
+      --blue: #2c5f9d;
+      --blue-soft: #dfe9f6;
+      --amber: #9a5b10;
+      --shadow: 0 18px 48px rgba(30, 42, 56, .16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, system-ui, sans-serif;
+      background:
+        linear-gradient(90deg, rgba(35, 111, 99, .06) 0 1px, transparent 1px 100%),
+        linear-gradient(180deg, rgba(44, 95, 157, .05) 0 1px, transparent 1px 100%),
+        #eef3f5;
+      background-size: 34px 34px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      min-height: 100vh;
+    }
+
+    main {
+      display: grid;
+      place-items: center;
+      padding: 30px clamp(18px, 4vw, 58px);
+    }
+
+    .workspace {
+      width: min(960px, 100%);
+      min-height: min(760px, calc(100vh - 60px));
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .file-controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 390px) auto;
+      gap: 12px;
+      align-items: center;
+      justify-content: start;
+    }
+
+    .file-select {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .status {
+      min-width: 112px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .editor-shell {
+      position: relative;
+      min-height: 520px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .editor {
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      padding: clamp(24px, 4vw, 52px);
+      border: 0;
+      outline: 0;
+      overflow: auto;
+      font-size: clamp(17px, 2vw, 20px);
+      line-height: 1.9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background-image:
+        linear-gradient(to bottom, transparent 37px, rgba(35, 111, 99, .14) 38px, transparent 39px);
+      background-size: 100% 38px;
+      caret-color: var(--green);
+    }
+
+    .editor:empty::before {
+      content: attr(data-placeholder);
+      color: #93a0ad;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .side-menu {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #24313d;
+      border-left: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .menu-button {
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      min-width: 86px;
+      border: 0;
+      color: #eaf1f5;
+      background: transparent;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      font: inherit;
+      font-weight: 700;
+      letter-spacing: 0;
+      transition: background .18s ease, color .18s ease;
+    }
+
+    .menu-button:hover,
+    .menu-button.active {
+      background: #31525e;
+      color: #ffffff;
+    }
+
+    .menu-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .12);
+      writing-mode: horizontal-tb;
+      font-size: 22px;
+    }
+
+    .panel {
+      position: fixed;
+      top: 24px;
+      right: 106px;
+      width: min(420px, calc(100vw - 136px));
+      max-height: calc(100vh - 48px);
+      display: none;
+      grid-template-rows: auto minmax(0, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .panel.open {
+      display: grid;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .icon-button,
+    .text-button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .icon-button {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 9px;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .text-button {
+      min-height: 38px;
+      padding: 0 14px;
+      font-weight: 700;
+    }
+
+    .primary {
+      border-color: transparent;
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .secondary {
+      border-color: transparent;
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .panel-body {
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .import-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .chat-import-text {
+      min-height: 260px;
+    }
+
+    .file-dialog-message {
+      margin: 0;
+      color: #405060;
+      line-height: 1.6;
+    }
+
+    .action-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-grid.open {
+      display: grid;
+    }
+
+    .hidden-file-input {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      resize: vertical;
+    }
+
+    textarea {
+      min-height: 90px;
+      line-height: 1.6;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--green);
+      outline: 3px solid var(--green-soft);
+    }
+
+    .memo-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .word-card {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+
+    .word-card header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .term {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .delete-button {
+      border: 0;
+      color: #a43c2c;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .definition {
+      margin: 0;
+      color: #405060;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .note-popout {
+      position: fixed;
+      right: 110px;
+      bottom: 24px;
+      width: min(360px, calc(100vw - 134px));
+      display: none;
+      border: 1px solid #c9d4e2;
+      border-radius: 8px;
+      background: #fff9d8;
+      box-shadow: var(--shadow);
+      z-index: 18;
+      overflow: hidden;
+    }
+
+    .note-popout.open {
+      display: block;
+    }
+
+    .note-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(154, 91, 16, .22);
+      background: #fff1aa;
+    }
+
+    .note-header strong {
+      color: var(--amber);
+      font-size: 14px;
+    }
+
+    .note-text {
+      min-height: 190px;
+      max-height: 42vh;
+      padding: 14px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #4a3b16;
+    }
+
+    .tooltip {
+      position: fixed;
+      max-width: min(320px, calc(100vw - 36px));
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #f8fbfa;
+      background: #1f4f48;
+      box-shadow: 0 14px 32px rgba(31, 79, 72, .28);
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .tooltip span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 740px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) 76px;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .workspace {
+        min-height: auto;
+      }
+
+      .editor-shell,
+      .editor {
+        min-height: calc(100vh - 196px);
+      }
+
+      .side-menu {
+        position: fixed;
+        inset: auto 0 0 0;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: none;
+        height: 76px;
+        z-index: 30;
+      }
+
+      .menu-button {
+        min-width: 0;
+        writing-mode: horizontal-tb;
+      }
+
+      .panel {
+        inset: auto 12px 88px 12px;
+        width: auto;
+        max-height: min(620px, calc(100vh - 112px));
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .file-controls {
+        width: 100%;
+      }
+
+      .control-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+      }
+
+      .file-select {
+        min-width: 0;
+      }
+
+      .status {
+        text-align: left;
+      }
+
+      .note-popout {
+        right: 12px;
+        bottom: 88px;
+        width: calc(100vw - 24px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main>
+      <section class="workspace" aria-label="学習本文">
+        <div class="topbar">
+          <h1>Study Memo Workspace</h1>
+          <div class="top-actions">
+            <div class="file-controls" aria-label="ファイル管理">
+              <div class="control-row">
+                <select class="file-select" id="folderSelect" aria-label="フォルダを選択"></select>
+                <button class="text-button" id="folderActions" type="button" title="フォルダ操作">フォルダ操作</button>
+              </div>
+              <div class="control-row">
+                <select class="file-select" id="fileSelect" aria-label="ファイルを選択"></select>
+                <button class="text-button" id="fileActions" type="button" title="ファイル操作">ファイル操作</button>
+              </div>
+            </div>
+            <button class="text-button secondary" id="openChatImport" type="button" aria-controls="chatImportPanel" aria-expanded="false">ChatGPT反映</button>
+            <button class="text-button primary" id="pushServerSync" type="button">PCへ保存</button>
+            <button class="text-button" id="pullServerSync" type="button">PCから読込</button>
+            <button class="text-button" id="exportData" type="button">同期書出</button>
+            <button class="text-button" id="importData" type="button">同期読込</button>
+            <button class="text-button" id="openSyncText" type="button">同期テキスト</button>
+            <div class="status" id="saveStatus">保存済み</div>
+          </div>
+        </div>
+
+        <div class="editor-shell">
+          <div
+            id="editor"
+            class="editor"
+            contenteditable="true"
+            spellcheck="false"
+            data-placeholder="ここに学習したい文章を書いてください。単語解説メモに登録した言葉へカーソルを合わせると、解説が表示されます。"
+            aria-label="本文入力スペース"
+          ></div>
+        </div>
+
+        <div class="hint">ファイルを切り替えると本文と通常メモも切り替わります。単語解説メモは全ファイル共通で、このブラウザに自動保存されます。</div>
+      </section>
+    </main>
+
+    <aside class="side-menu" aria-label="メニュー">
+      <button class="menu-button" id="openGlossary" type="button" aria-controls="glossaryPanel" aria-expanded="false" title="単語解説メモ">
+        <span class="menu-icon">辞</span>
+        <span>単語解説メモ</span>
+      </button>
+      <button class="menu-button" id="openNote" type="button" aria-controls="notePopout" aria-expanded="false" title="通常メモ">
+        <span class="menu-icon">メ</span>
+        <span>通常メモ</span>
+      </button>
+    </aside>
+  </div>
+
+  <section class="panel" id="glossaryPanel" aria-label="単語解説メモ">
+    <div class="panel-header">
+      <h2 class="panel-title">単語解説メモ</h2>
+      <button class="icon-button" id="closeGlossary" type="button" title="閉じる">×</button>
+    </div>
+    <div class="panel-body">
+      <form class="form-grid" id="glossaryForm">
+        <label>
+          単語
+          <input id="termInput" type="text" autocomplete="off" placeholder="例: photosynthesis">
+        </label>
+        <label>
+          解説
+          <textarea id="definitionInput" placeholder="例: 植物が光を使って糖を作る働き。"></textarea>
+        </label>
+        <button class="text-button primary" type="submit">追加・更新</button>
+      </form>
+      <div class="memo-list" id="glossaryList" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="note-popout" id="notePopout" aria-label="通常メモ">
+    <div class="note-header">
+      <strong>通常メモ</strong>
+      <button class="icon-button" id="closeNote" type="button" title="閉じる">×</button>
+    </div>
+    <textarea class="note-text" id="normalNote" placeholder="思いついたこと、調べたいこと、要点などを自由に書けます。"></textarea>
+  </section>
+
+  <section class="panel" id="chatImportPanel" aria-label="ChatGPTチャット反映">
+    <div class="panel-header">
+      <h2 class="panel-title">ChatGPTチャット反映</h2>
+      <button class="icon-button" id="closeChatImport" type="button" title="閉じる">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <label>
+          チャット内容
+          <textarea class="chat-import-text" id="chatImportText" placeholder="ChatGPTの会話内容をここに貼り付けてください。"></textarea>
+        </label>
+        <div class="import-actions">
+          <button class="text-button secondary" id="replaceWithChat" type="button">本文を置き換え</button>
+          <button class="text-button primary" id="appendChat" type="button">本文へ追記</button>
+        </div>
+      </div>
+      <p class="definition">ChatGPTの画面から会話をコピーして貼り付けると、本文スペースへ反映できます。</p>
+    </div>
+  </section>
+
+  <section class="panel" id="syncTextPanel" aria-label="同期テキスト">
+    <div class="panel-header">
+      <h2 class="panel-title" id="syncTextTitle">同期テキスト</h2>
+      <button class="icon-button" id="closeSyncText" type="button" title="閉じる">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <label>
+          同期コード
+          <textarea class="chat-import-text" id="syncTextArea" placeholder="同期元の同期書出で表示された英数字の同期コードをここに貼り付けます。"></textarea>
+        </label>
+        <div class="import-actions">
+          <button class="text-button" id="copySyncText" type="button">コピー</button>
+          <button class="text-button primary" id="loadSyncText" type="button">貼付内容を読み込む</button>
+        </div>
+      </div>
+      <p class="definition" id="syncTextHelp">ファイル同期しにくい場合は、この同期コードをコピーして送ってください。</p>
+    </div>
+  </section>
+
+  <section class="panel" id="fileDialog" aria-label="ファイル操作">
+    <div class="panel-header">
+      <h2 class="panel-title" id="fileDialogTitle">ファイル操作</h2>
+      <button class="icon-button" id="closeFileDialog" type="button" title="閉じる">×</button>
+    </div>
+    <div class="panel-body">
+      <form class="form-grid" id="fileDialogForm">
+        <p class="file-dialog-message" id="fileDialogMessage"></p>
+        <label id="fileNameLabel">
+          名前
+          <input id="fileNameInput" type="text" autocomplete="off">
+        </label>
+        <label id="moveTargetLabel">
+          移動先
+          <select class="file-select" id="moveTargetSelect"></select>
+        </label>
+        <div class="action-grid" id="fileActionChoices">
+          <button class="text-button primary" id="chooseNewFile" type="button">作成</button>
+          <button class="text-button" id="chooseRenameFile" type="button">名前変更</button>
+          <button class="text-button" id="chooseMoveFile" type="button">移動</button>
+          <button class="text-button secondary" id="chooseDeleteFile" type="button">削除</button>
+        </div>
+        <div class="action-grid" id="folderActionChoices">
+          <button class="text-button primary" id="chooseNewFolder" type="button">作成</button>
+          <button class="text-button" id="chooseRenameFolder" type="button">名前変更</button>
+          <button class="text-button" id="chooseMoveFolder" type="button">移動</button>
+          <button class="text-button secondary" id="chooseDeleteFolder" type="button">削除</button>
+        </div>
+        <div class="import-actions">
+          <button class="text-button" id="cancelFileDialog" type="button">キャンセル</button>
+          <button class="text-button primary" id="confirmFileDialog" type="submit">決定</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="tooltip" id="wordTooltip" role="tooltip">
+    <strong id="tooltipTerm"></strong>
+    <span id="tooltipDefinition"></span>
+  </div>
+
+  <input class="hidden-file-input" id="importDataFile" type="file" accept="application/json,.json">
+
+  <script>
+    const storageKey = "studyMemoWorkspace";
+    const editor = document.getElementById("editor");
+    const saveStatus = document.getElementById("saveStatus");
+    const folderSelect = document.getElementById("folderSelect");
+    const folderActions = document.getElementById("folderActions");
+    const fileSelect = document.getElementById("fileSelect");
+    const fileActions = document.getElementById("fileActions");
+    const pushServerSync = document.getElementById("pushServerSync");
+    const pullServerSync = document.getElementById("pullServerSync");
+    const exportData = document.getElementById("exportData");
+    const importData = document.getElementById("importData");
+    const importDataFile = document.getElementById("importDataFile");
+    const openSyncText = document.getElementById("openSyncText");
+    const syncTextPanel = document.getElementById("syncTextPanel");
+    const syncTextTitle = document.getElementById("syncTextTitle");
+    const closeSyncText = document.getElementById("closeSyncText");
+    const syncTextArea = document.getElementById("syncTextArea");
+    const copySyncText = document.getElementById("copySyncText");
+    const loadSyncText = document.getElementById("loadSyncText");
+    const syncTextHelp = document.getElementById("syncTextHelp");
+    const fileDialog = document.getElementById("fileDialog");
+    const fileDialogTitle = document.getElementById("fileDialogTitle");
+    const closeFileDialog = document.getElementById("closeFileDialog");
+    const fileDialogForm = document.getElementById("fileDialogForm");
+    const fileDialogMessage = document.getElementById("fileDialogMessage");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const fileNameInput = document.getElementById("fileNameInput");
+    const moveTargetLabel = document.getElementById("moveTargetLabel");
+    const moveTargetSelect = document.getElementById("moveTargetSelect");
+    const fileActionChoices = document.getElementById("fileActionChoices");
+    const folderActionChoices = document.getElementById("folderActionChoices");
+    const chooseNewFile = document.getElementById("chooseNewFile");
+    const chooseRenameFile = document.getElementById("chooseRenameFile");
+    const chooseMoveFile = document.getElementById("chooseMoveFile");
+    const chooseDeleteFile = document.getElementById("chooseDeleteFile");
+    const chooseNewFolder = document.getElementById("chooseNewFolder");
+    const chooseRenameFolder = document.getElementById("chooseRenameFolder");
+    const chooseMoveFolder = document.getElementById("chooseMoveFolder");
+    const chooseDeleteFolder = document.getElementById("chooseDeleteFolder");
+    const cancelFileDialog = document.getElementById("cancelFileDialog");
+    const confirmFileDialog = document.getElementById("confirmFileDialog");
+    const openChatImport = document.getElementById("openChatImport");
+    const chatImportPanel = document.getElementById("chatImportPanel");
+    const closeChatImport = document.getElementById("closeChatImport");
+    const chatImportText = document.getElementById("chatImportText");
+    const replaceWithChat = document.getElementById("replaceWithChat");
+    const appendChat = document.getElementById("appendChat");
+    const openGlossary = document.getElementById("openGlossary");
+    const openNote = document.getElementById("openNote");
+    const glossaryPanel = document.getElementById("glossaryPanel");
+    const notePopout = document.getElementById("notePopout");
+    const closeGlossary = document.getElementById("closeGlossary");
+    const closeNote = document.getElementById("closeNote");
+    const glossaryForm = document.getElementById("glossaryForm");
+    const termInput = document.getElementById("termInput");
+    const definitionInput = document.getElementById("definitionInput");
+    const glossaryList = document.getElementById("glossaryList");
+    const normalNote = document.getElementById("normalNote");
+    const tooltip = document.getElementById("wordTooltip");
+    const tooltipTerm = document.getElementById("tooltipTerm");
+    const tooltipDefinition = document.getElementById("tooltipDefinition");
+
+    let state = {
+      activeFolderId: "",
+      activeFileId: "",
+      folders: [],
+      files: [],
+      glossary: [],
+    };
+    let saveTimer;
+    let fileDialogMode = "";
+    let pendingImportState = null;
+
+    function createFileRecord(name, body = "", note = "") {
+      return {
+        id: `file-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        folderId: state.activeFolderId || "folder-default",
+        name,
+        body,
+        note,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function createFolderRecord(name, parentId = state.activeFolderId || "") {
+      return {
+        id: `folder-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        name,
+        parentId,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function currentFolder() {
+      let folder = state.folders.find((item) => item.id === state.activeFolderId);
+      if (!folder) {
+        folder = state.folders[0];
+        state.activeFolderId = folder.id;
+      }
+      return folder;
+    }
+
+    function filesInCurrentFolder() {
+      return state.files.filter((file) => file.folderId === state.activeFolderId);
+    }
+
+    function folderChildren(parentId) {
+      return state.folders.filter((folder) => (folder.parentId || "") === (parentId || ""));
+    }
+
+    function folderDepth(folderId) {
+      let depth = 0;
+      let folder = state.folders.find((item) => item.id === folderId);
+      const seen = new Set();
+
+      while (folder && folder.parentId && !seen.has(folder.id)) {
+        seen.add(folder.id);
+        depth += 1;
+        folder = state.folders.find((item) => item.id === folder.parentId);
+      }
+
+      return depth;
+    }
+
+    function folderPath(folderId) {
+      const names = [];
+      let folder = state.folders.find((item) => item.id === folderId);
+      const seen = new Set();
+
+      while (folder && !seen.has(folder.id)) {
+        seen.add(folder.id);
+        names.unshift(folder.name);
+        folder = state.folders.find((item) => item.id === folder.parentId);
+      }
+
+      return names.join(" / ");
+    }
+
+    function descendantFolderIds(folderId) {
+      const ids = [];
+      const collect = (parentId) => {
+        folderChildren(parentId).forEach((child) => {
+          ids.push(child.id);
+          collect(child.id);
+        });
+      };
+      collect(folderId);
+      return ids;
+    }
+
+    function currentFile() {
+      let file = state.files.find((item) => item.id === state.activeFileId && item.folderId === state.activeFolderId);
+      if (!file) {
+        file = filesInCurrentFolder()[0];
+      }
+      if (!file) {
+        file = createFileRecord("学習ノート 1");
+        state.files.push(file);
+      }
+      if (file.folderId !== state.activeFolderId) {
+        state.activeFolderId = file.folderId;
+      }
+      if (file) {
+        state.activeFileId = file.id;
+      }
+      return file;
+    }
+
+    function persistState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function normalizeImportedState(imported) {
+      if (!imported || typeof imported !== "object") {
+        return null;
+      }
+
+      let importedState = imported.app === "Study Memo Workspace" && imported.data
+        ? imported.data
+        : imported;
+
+      if (importedState && typeof importedState === "object" && importedState.studyMemoWorkspace) {
+        importedState = importedState.studyMemoWorkspace;
+      }
+
+      if (
+        importedState &&
+        typeof importedState === "object" &&
+        !Array.isArray(importedState.files) &&
+        ("body" in importedState || "note" in importedState)
+      ) {
+        const folder = { id: "folder-default", name: "未分類", parentId: "", updatedAt: new Date().toISOString() };
+        const file = createFileRecord("学習ノート 1", importedState.body || "", importedState.note || "");
+        file.folderId = folder.id;
+        importedState = {
+          activeFolderId: folder.id,
+          activeFileId: file.id,
+          folders: [folder],
+          files: [file],
+          glossary: Array.isArray(importedState.glossary) ? importedState.glossary : []
+        };
+      }
+
+      if (!Array.isArray(importedState.folders) || !Array.isArray(importedState.files)) {
+        return null;
+      }
+
+      return {
+        activeFolderId: importedState.activeFolderId || "",
+        activeFileId: importedState.activeFileId || "",
+        folders: importedState.folders,
+        files: importedState.files,
+        glossary: Array.isArray(importedState.glossary) ? importedState.glossary : []
+      };
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      bytes.forEach((byte) => {
+        binary += String.fromCharCode(byte);
+      });
+      return btoa(binary);
+    }
+
+    function base64ToBytes(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return bytes;
+    }
+
+    async function gzipText(text) {
+      if (!("CompressionStream" in window)) {
+        return null;
+      }
+
+      const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    async function gunzipText(bytes) {
+      if (!("DecompressionStream" in window)) {
+        throw new Error("Gzip sync code is not supported in this browser.");
+      }
+
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return new Response(stream).text();
+    }
+
+    async function encodeSyncCode(jsonText) {
+      const rawBytes = new TextEncoder().encode(jsonText);
+      const gzipBytes = await gzipText(jsonText);
+      const useGzip = gzipBytes && gzipBytes.length < rawBytes.length;
+      const mode = useGzip ? "GZIP" : "RAW";
+      const base64 = bytesToBase64(useGzip ? gzipBytes : rawBytes);
+      const chunkSize = 2600;
+
+      if (base64.length <= chunkSize) {
+        return `STUDY-MEMO-SYNC-V2:${mode}:${base64}`;
+      }
+
+      const chunks = [];
+      const total = Math.ceil(base64.length / chunkSize);
+      for (let index = 0; index < total; index += 1) {
+        const chunk = base64.slice(index * chunkSize, (index + 1) * chunkSize);
+        chunks.push(`STUDY-MEMO-SYNC-V2-PART:${mode}:${index + 1}/${total}:${chunk}`);
+      }
+
+      return chunks.join("\n");
+    }
+
+    async function decodeSyncCode(syncText) {
+      const cleaned = syncText
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .trim();
+
+      if (!cleaned.includes("STUDY-MEMO-SYNC-")) {
+        return syncText;
+      }
+
+      const compact = cleaned.replace(/\s/g, "");
+      const v2Prefix = "STUDY-MEMO-SYNC-V2:";
+      if (compact.startsWith(v2Prefix)) {
+        const rest = compact.slice(v2Prefix.length);
+        const separator = rest.indexOf(":");
+        const mode = rest.slice(0, separator);
+        const base64 = rest.slice(separator + 1);
+        const bytes = base64ToBytes(base64);
+        return mode === "GZIP"
+          ? gunzipText(bytes)
+          : new TextDecoder().decode(bytes);
+      }
+
+      const partMatches = [...cleaned.matchAll(/STUDY-MEMO-SYNC-V2-PART:(RAW|GZIP):(\d+)\/(\d+):([A-Za-z0-9+/=]+)/g)];
+      if (partMatches.length) {
+        const mode = partMatches[0][1];
+        const total = Number(partMatches[0][3]);
+        const chunks = new Array(total);
+        partMatches.forEach((match) => {
+          chunks[Number(match[2]) - 1] = match[4];
+        });
+
+        if (chunks.some((chunk) => !chunk)) {
+          throw new Error("Sync code parts are missing.");
+        }
+
+        const bytes = base64ToBytes(chunks.join(""));
+        return mode === "GZIP"
+          ? gunzipText(bytes)
+          : new TextDecoder().decode(bytes);
+      }
+
+      const v1Prefix = "STUDY-MEMO-SYNC-V1:";
+      if (compact.startsWith(v1Prefix)) {
+        return new TextDecoder().decode(base64ToBytes(compact.slice(v1Prefix.length)));
+      }
+
+      return syncText;
+    }
+
+    function syncCurrentFile() {
+      const file = currentFile();
+      file.body = editor.innerText;
+      file.note = normalNote.value;
+      file.updatedAt = new Date().toISOString();
+    }
+
+    async function exportSyncData() {
+      saveNow();
+      const payload = {
+        app: "Study Memo Workspace",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const jsonText = JSON.stringify(payload, null, 2);
+      showSyncText("export", await encodeSyncCode(jsonText));
+      const blob = new Blob(["\uFEFF", jsonText], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      link.href = url;
+      link.download = `study-memo-sync-${stamp}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      saveStatus.textContent = "同期データを書き出しました";
+    }
+
+    function showSyncText(mode, text = "") {
+      syncTextPanel.classList.add("open");
+      syncTextArea.value = text;
+
+      if (mode === "export") {
+        syncTextTitle.textContent = "同期コード書出";
+        syncTextHelp.textContent = "この同期コードを丸ごとコピーして、同期先の同期テキスト画面へ貼り付けてください。複数行に分かれている場合も全行コピーしてください。";
+        syncTextArea.focus();
+        syncTextArea.select();
+      } else {
+        syncTextTitle.textContent = "同期コード読込";
+        syncTextHelp.textContent = "同期元でコピーした同期コードを貼り付けて、読み込んでください。複数行コードの場合は全行貼り付けてください。";
+        syncTextArea.focus();
+      }
+    }
+
+    function closeSyncTextPanel() {
+      syncTextPanel.classList.remove("open");
+    }
+
+    async function copySyncTextToClipboard() {
+      const text = syncTextArea.value;
+      if (!text) {
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        saveStatus.textContent = "同期テキストをコピーしました";
+      } catch {
+        syncTextArea.focus();
+        syncTextArea.select();
+        saveStatus.textContent = "選択中の同期テキストをコピーしてください";
+      }
+    }
+
+    async function loadSyncTextFromTextarea() {
+      try {
+        const rawText = await decodeSyncCode(syncTextArea.value.replace(/^\uFEFF/, "").trim());
+        pendingImportState = normalizeImportedState(JSON.parse(rawText));
+        if (!pendingImportState) {
+          openFileDialog("invalid-import");
+          return;
+        }
+        openFileDialog("import-sync");
+      } catch {
+        pendingImportState = null;
+        openFileDialog("invalid-import");
+      }
+    }
+
+    function requestImportSyncData() {
+      importDataFile.value = "";
+      importDataFile.click();
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        try {
+          const rawText = String(reader.result || "").replace(/^\uFEFF/, "").trim();
+          pendingImportState = normalizeImportedState(JSON.parse(rawText));
+          if (!pendingImportState) {
+            openFileDialog("invalid-import");
+            return;
+          }
+          openFileDialog("import-sync");
+        } catch {
+          pendingImportState = null;
+          openFileDialog("invalid-import");
+        }
+      });
+      reader.readAsText(file);
+    }
+
+    function applyImportSyncData() {
+      if (!pendingImportState) {
+        return;
+      }
+
+      window.clearTimeout(saveTimer);
+      state = pendingImportState;
+      pendingImportState = null;
+      loadStateFromObject();
+      persistState();
+      saveStatus.textContent = "同期データを読み込みました";
+    }
+
+    async function createSyncCodeFromState() {
+      saveNow();
+      const payload = {
+        app: "Study Memo Workspace",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      return encodeSyncCode(JSON.stringify(payload, null, 2));
+    }
+
+    async function pushSyncToServer() {
+      try {
+        if (location.protocol === "file:") {
+          throw new Error("file-url");
+        }
+
+        const syncCode = await createSyncCodeFromState();
+        const response = await fetch("./sync-code", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          body: syncCode
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const status = await fetch("./sync-status", { cache: "no-store" }).then((res) => res.json()).catch(() => null);
+        saveStatus.textContent = status && status.length
+          ? `PCへ保存しました (${status.length} bytes)`
+          : "PCへ保存しました";
+      } catch (error) {
+        saveStatus.textContent = error.message === "file-url"
+          ? "http://PCのIP:8080 で開いてください"
+          : `PC保存失敗: ${error.message}`;
+      }
+    }
+
+    async function pullSyncFromServer() {
+      try {
+        if (location.protocol === "file:") {
+          throw new Error("file-url");
+        }
+
+        const response = await fetch("./sync-code", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const rawText = await decodeSyncCode(await response.text());
+        pendingImportState = normalizeImportedState(JSON.parse(rawText));
+        if (!pendingImportState) {
+          openFileDialog("invalid-import");
+          return;
+        }
+
+        openFileDialog("import-sync");
+      } catch (error) {
+        saveStatus.textContent = error.message === "file-url"
+          ? "http://PCのIP:8080 で開いてください"
+          : `PC読込失敗: ${error.message}`;
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved === "object") {
+          const folders = Array.isArray(saved.folders) && saved.folders.length
+            ? saved.folders
+            : [{ id: "folder-default", name: "未分類", parentId: "", updatedAt: new Date().toISOString() }];
+          folders.forEach((folder) => {
+            if (typeof folder.parentId !== "string") {
+              folder.parentId = "";
+            }
+            if (folder.parentId === folder.id || !folders.some((item) => item.id === folder.parentId)) {
+              folder.parentId = "";
+            }
+          });
+          const files = Array.isArray(saved.files) && saved.files.length
+            ? saved.files
+            : [createFileRecord("学習ノート 1", saved.body || "", saved.note || "")];
+          files.forEach((file) => {
+            if (!file.folderId) {
+              file.folderId = folders[0].id;
+            }
+          });
+          state = {
+            activeFolderId: saved.activeFolderId || files.find((file) => file.id === saved.activeFileId)?.folderId || folders[0].id,
+            activeFileId: saved.activeFileId || files[0].id,
+            folders,
+            files,
+            glossary: Array.isArray(saved.glossary) ? saved.glossary : []
+          };
+        }
+      } catch {
+        state = {
+          activeFolderId: "",
+          activeFileId: "",
+          folders: [],
+          files: [],
+          glossary: []
+        };
+      }
+
+      loadStateFromObject();
+      persistState();
+    }
+
+    function loadStateFromObject() {
+      if (!state.folders.length) {
+        state.folders.push({ id: "folder-default", name: "未分類", parentId: "", updatedAt: new Date().toISOString() });
+        state.activeFolderId = state.folders[0].id;
+      }
+
+      state.folders.forEach((folder) => {
+        if (typeof folder.parentId !== "string") {
+          folder.parentId = "";
+        }
+        if (folder.parentId === folder.id || !state.folders.some((item) => item.id === folder.parentId)) {
+          folder.parentId = "";
+        }
+      });
+
+      if (!state.files.length) {
+        const firstFile = createFileRecord("学習ノート 1");
+        state.files.push(firstFile);
+        state.activeFileId = firstFile.id;
+      }
+
+      state.files.forEach((file) => {
+        if (!file.folderId || !state.folders.some((folder) => folder.id === file.folderId)) {
+          file.folderId = state.folders[0].id;
+        }
+      });
+
+      if (!state.folders.some((folder) => folder.id === state.activeFolderId)) {
+        state.activeFolderId = state.folders[0].id;
+      }
+
+      if (!filesInCurrentFolder().length) {
+        const firstFile = createFileRecord("学習ノート 1");
+        state.files.push(firstFile);
+        state.activeFileId = firstFile.id;
+      }
+
+      if (!filesInCurrentFolder().some((file) => file.id === state.activeFileId)) {
+        state.activeFileId = filesInCurrentFolder()[0].id;
+      }
+
+      renderFolders();
+      renderFiles();
+      loadCurrentFile();
+      renderGlossary();
+    }
+
+    function loadCurrentFile() {
+      const file = currentFile();
+      editor.innerText = file.body || "";
+      normalNote.value = file.note || "";
+      folderSelect.value = state.activeFolderId;
+      fileSelect.value = file.id;
+      saveStatus.textContent = "保存済み";
+    }
+
+    function renderFolders() {
+      folderSelect.innerHTML = "";
+      orderedFolders().forEach((folder) => {
+        const option = document.createElement("option");
+        const depth = folderDepth(folder.id);
+        option.value = folder.id;
+        option.textContent = `${"　".repeat(depth)}${depth ? "└ " : ""}${folder.name}`;
+        option.title = folderPath(folder.id);
+        folderSelect.append(option);
+      });
+    }
+
+    function orderedFolders() {
+      const ordered = [];
+      const appendFolder = (folder) => {
+        ordered.push(folder);
+        folderChildren(folder.id).forEach(appendFolder);
+      };
+
+      folderChildren("").forEach(appendFolder);
+      state.folders
+        .filter((folder) => !ordered.some((item) => item.id === folder.id))
+        .forEach(appendFolder);
+
+      return ordered;
+    }
+
+    function renderFolderTargetOptions(selectElement, options = {}) {
+      const excludedIds = options.excludedIds || [];
+      selectElement.innerHTML = "";
+
+      if (options.includeRoot) {
+        const rootOption = document.createElement("option");
+        rootOption.value = "";
+        rootOption.textContent = "トップ階層";
+        selectElement.append(rootOption);
+      }
+
+      orderedFolders()
+        .filter((folder) => !excludedIds.includes(folder.id))
+        .forEach((folder) => {
+        const option = document.createElement("option");
+        const depth = folderDepth(folder.id);
+        option.value = folder.id;
+        option.textContent = `${"　".repeat(depth)}${depth ? "└ " : ""}${folder.name}`;
+        option.title = folderPath(folder.id);
+        selectElement.append(option);
+        });
+    }
+
+    function renderFiles() {
+      fileSelect.innerHTML = "";
+      filesInCurrentFolder().forEach((file) => {
+        const option = document.createElement("option");
+        option.value = file.id;
+        option.textContent = file.name;
+        fileSelect.append(option);
+      });
+    }
+
+    function queueSave() {
+      saveStatus.textContent = "保存中...";
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        syncCurrentFile();
+        persistState();
+        saveStatus.textContent = "保存済み";
+      }, 180);
+    }
+
+    function saveNow() {
+      window.clearTimeout(saveTimer);
+      syncCurrentFile();
+      persistState();
+      saveStatus.textContent = "保存済み";
+    }
+
+    function selectFile(fileId) {
+      if (fileId === state.activeFileId) {
+        return;
+      }
+      saveNow();
+      state.activeFileId = fileId;
+      loadCurrentFile();
+      persistState();
+      hideTooltip();
+    }
+
+    function selectFolder(folderId) {
+      if (folderId === state.activeFolderId) {
+        return;
+      }
+      saveNow();
+      state.activeFolderId = folderId;
+      const firstFile = filesInCurrentFolder()[0] || createFileRecord("学習ノート 1");
+      if (!state.files.includes(firstFile)) {
+        state.files.push(firstFile);
+      }
+      state.activeFileId = firstFile.id;
+      renderFiles();
+      loadCurrentFile();
+      persistState();
+      hideTooltip();
+    }
+
+    function createNewFile() {
+      openFileDialog("new");
+    }
+
+    function createNewFolder() {
+      openFileDialog("new-folder");
+    }
+
+    function renameCurrentFile() {
+      openFileDialog("rename");
+    }
+
+    function moveCurrentFile() {
+      if (state.folders.length === 1) {
+        openFileDialog("blocked-move");
+        return;
+      }
+      openFileDialog("move");
+    }
+
+    function renameCurrentFolder() {
+      openFileDialog("rename-folder");
+    }
+
+    function moveCurrentFolder() {
+      if (state.folders.length === 1) {
+        openFileDialog("blocked-move-folder");
+        return;
+      }
+      openFileDialog("move-folder");
+    }
+
+    function deleteCurrentFile() {
+      const file = currentFile();
+      if (filesInCurrentFolder().length === 1) {
+        openFileDialog("blocked-delete");
+        return;
+      }
+      openFileDialog("delete");
+    }
+
+    function deleteCurrentFolder() {
+      if (state.folders.length === 1) {
+        openFileDialog("blocked-delete-folder");
+        return;
+      }
+      openFileDialog("delete-folder");
+    }
+
+    function openFileActionMenu() {
+      openFileDialog("file-actions");
+    }
+
+    function openFolderActionMenu() {
+      openFileDialog("folder-actions");
+    }
+
+    function executeDeleteCurrentFile() {
+      const file = currentFile();
+      const folderFiles = filesInCurrentFolder();
+      const localIndex = folderFiles.findIndex((item) => item.id === file.id);
+      state.files = state.files.filter((item) => item.id !== file.id);
+      const nextFiles = filesInCurrentFolder();
+      state.activeFileId = nextFiles[Math.max(0, localIndex - 1)].id;
+      renderFiles();
+      loadCurrentFile();
+      persistState();
+    }
+
+    function executeDeleteCurrentFolder() {
+      const folder = currentFolder();
+      const deletedIds = [folder.id, ...descendantFolderIds(folder.id)];
+      const fallbackFolderId = folder.parentId && !deletedIds.includes(folder.parentId)
+        ? folder.parentId
+        : state.folders.find((item) => !deletedIds.includes(item.id))?.id;
+      state.folders = state.folders.filter((item) => !deletedIds.includes(item.id));
+      state.files = state.files.filter((file) => !deletedIds.includes(file.folderId));
+      state.activeFolderId = fallbackFolderId || state.folders[0].id;
+      const nextFile = filesInCurrentFolder()[0] || createFileRecord("学習ノート 1");
+      if (!state.files.includes(nextFile)) {
+        state.files.push(nextFile);
+      }
+      state.activeFileId = nextFile.id;
+      renderFolders();
+      renderFiles();
+      loadCurrentFile();
+      persistState();
+    }
+
+    function executeMoveCurrentFile(targetFolderId) {
+      const file = currentFile();
+      if (!targetFolderId || file.folderId === targetFolderId) {
+        return false;
+      }
+
+      saveNow();
+      file.folderId = targetFolderId;
+      file.updatedAt = new Date().toISOString();
+      state.activeFolderId = targetFolderId;
+      state.activeFileId = file.id;
+      renderFolders();
+      renderFiles();
+      loadCurrentFile();
+      persistState();
+      return true;
+    }
+
+    function executeMoveCurrentFolder(targetParentId) {
+      const folder = currentFolder();
+      const blockedIds = [folder.id, ...descendantFolderIds(folder.id)];
+      if (blockedIds.includes(targetParentId)) {
+        return false;
+      }
+      if ((folder.parentId || "") === targetParentId) {
+        return true;
+      }
+
+      saveNow();
+      folder.parentId = targetParentId;
+      folder.updatedAt = new Date().toISOString();
+      renderFolders();
+      folderSelect.value = folder.id;
+      persistState();
+      saveStatus.textContent = "保存済み";
+      return true;
+    }
+
+    function openFileDialog(mode) {
+      fileDialogMode = mode;
+      const file = currentFile();
+      const folder = currentFolder();
+      fileDialog.classList.add("open");
+      fileNameInput.value = "";
+      fileNameLabel.style.display = "grid";
+      moveTargetLabel.style.display = "none";
+      fileActionChoices.classList.remove("open");
+      folderActionChoices.classList.remove("open");
+      confirmFileDialog.style.display = "";
+      confirmFileDialog.classList.toggle("primary", mode !== "delete" && mode !== "delete-folder");
+      confirmFileDialog.classList.toggle("secondary", mode === "delete" || mode === "delete-folder");
+
+      if (mode === "file-actions") {
+        fileDialogTitle.textContent = "ファイル操作";
+        fileDialogMessage.textContent = `「${file.name}」に行う操作を選んでください。`;
+        fileNameLabel.style.display = "none";
+        fileActionChoices.classList.add("open");
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "folder-actions") {
+        fileDialogTitle.textContent = "フォルダ操作";
+        fileDialogMessage.textContent = `「${folderPath(folder.id)}」に行う操作を選んでください。`;
+        fileNameLabel.style.display = "none";
+        folderActionChoices.classList.add("open");
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "new") {
+        fileDialogTitle.textContent = "新規ファイル";
+        fileDialogMessage.textContent = `「${folder.name}」に新しく作るファイル名を入力してください。`;
+        fileNameInput.value = `学習ノート ${filesInCurrentFolder().length + 1}`;
+        confirmFileDialog.textContent = "作成";
+      }
+
+      if (mode === "new-folder") {
+        fileDialogTitle.textContent = "新規フォルダ";
+        fileDialogMessage.textContent = `「${folderPath(folder.id)}」の中に作るフォルダ名を入力してください。`;
+        fileNameInput.value = `フォルダ ${folderChildren(folder.id).length + 1}`;
+        confirmFileDialog.textContent = "作成";
+      }
+
+      if (mode === "rename") {
+        fileDialogTitle.textContent = "名前変更";
+        fileDialogMessage.textContent = "現在のファイル名を変更します。";
+        fileNameInput.value = file.name;
+        confirmFileDialog.textContent = "変更";
+      }
+
+      if (mode === "move") {
+        fileDialogTitle.textContent = "ファイル移動";
+        fileDialogMessage.textContent = `「${file.name}」を移動する先のフォルダを選んでください。`;
+        fileNameLabel.style.display = "none";
+        moveTargetLabel.style.display = "grid";
+        renderFolderTargetOptions(moveTargetSelect, { excludedIds: [file.folderId] });
+        moveTargetSelect.value = moveTargetSelect.options[0]?.value || "";
+        confirmFileDialog.textContent = "移動";
+      }
+
+      if (mode === "rename-folder") {
+        fileDialogTitle.textContent = "フォルダ名変更";
+        fileDialogMessage.textContent = "現在のフォルダ名を変更します。";
+        fileNameInput.value = folder.name;
+        confirmFileDialog.textContent = "変更";
+      }
+
+      if (mode === "move-folder") {
+        fileDialogTitle.textContent = "フォルダ移動";
+        fileDialogMessage.textContent = `「${folderPath(folder.id)}」を移動する先を選んでください。`;
+        fileNameLabel.style.display = "none";
+        moveTargetLabel.style.display = "grid";
+        renderFolderTargetOptions(moveTargetSelect, {
+          includeRoot: true,
+          excludedIds: [folder.id, ...descendantFolderIds(folder.id)]
+        });
+        moveTargetSelect.value = folder.parentId || "";
+        confirmFileDialog.textContent = "移動";
+      }
+
+      if (mode === "delete") {
+        fileDialogTitle.textContent = "ファイル削除";
+        fileDialogMessage.textContent = `「${file.name}」を削除します。削除したファイルはこの画面から戻せません。`;
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.textContent = "削除";
+      }
+
+      if (mode === "blocked-delete") {
+        fileDialogTitle.textContent = "削除できません";
+        fileDialogMessage.textContent = "フォルダ内の最後のファイルは削除できません。新しいファイルを作ってから削除してください。";
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "blocked-move") {
+        fileDialogTitle.textContent = "移動できません";
+        fileDialogMessage.textContent = "移動先にできる別フォルダがありません。新しいフォルダを作ってから移動してください。";
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "delete-folder") {
+        fileDialogTitle.textContent = "フォルダ削除";
+        fileDialogMessage.textContent = `「${folderPath(folder.id)}」と中にあるフォルダ・ファイルを削除します。削除した内容はこの画面から戻せません。`;
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.textContent = "削除";
+      }
+
+      if (mode === "blocked-delete-folder") {
+        fileDialogTitle.textContent = "削除できません";
+        fileDialogMessage.textContent = "最後のフォルダは削除できません。新しいフォルダを作ってから削除してください。";
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "blocked-move-folder") {
+        fileDialogTitle.textContent = "移動できません";
+        fileDialogMessage.textContent = "移動先にできる別フォルダがありません。新しいフォルダを作ってから移動してください。";
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "import-sync") {
+        fileDialogTitle.textContent = "同期データ読込";
+        fileDialogMessage.textContent = "読み込んだ同期データで、この端末の現在のメモ内容を置き換えます。";
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.textContent = "読み込む";
+      }
+
+      if (mode === "invalid-import") {
+        fileDialogTitle.textContent = "読み込めません";
+        fileDialogMessage.textContent = "選択したファイルは、このアプリの同期データとして読み込めません。";
+        fileNameLabel.style.display = "none";
+        confirmFileDialog.style.display = "none";
+      }
+
+      if (mode === "new" || mode === "rename" || mode === "new-folder" || mode === "rename-folder") {
+        window.setTimeout(() => {
+          fileNameInput.focus();
+          fileNameInput.select();
+        }, 0);
+      }
+
+      if (mode === "move" || mode === "move-folder") {
+        window.setTimeout(() => moveTargetSelect.focus(), 0);
+      }
+    }
+
+    function closeFileDialogPanel() {
+      fileDialog.classList.remove("open");
+      fileDialogMode = "";
+    }
+
+    function submitFileDialog(event) {
+      event.preventDefault();
+
+      if (fileDialogMode === "new") {
+        saveNow();
+        const name = fileNameInput.value.trim();
+        if (!name) {
+          fileNameInput.focus();
+          return;
+        }
+        const file = createFileRecord(name);
+        state.files.push(file);
+        state.activeFileId = file.id;
+        renderFiles();
+        loadCurrentFile();
+        persistState();
+        closeFileDialogPanel();
+        editor.focus();
+      }
+
+      if (fileDialogMode === "new-folder") {
+        saveNow();
+        const name = fileNameInput.value.trim();
+        if (!name) {
+          fileNameInput.focus();
+          return;
+        }
+        const parentId = state.activeFolderId;
+        const folder = createFolderRecord(name, parentId);
+        state.folders.push(folder);
+        state.activeFolderId = folder.id;
+        const file = createFileRecord("学習ノート 1");
+        state.files.push(file);
+        state.activeFileId = file.id;
+        renderFolders();
+        renderFiles();
+        loadCurrentFile();
+        persistState();
+        closeFileDialogPanel();
+        editor.focus();
+      }
+
+      if (fileDialogMode === "rename") {
+        const name = fileNameInput.value.trim();
+        if (!name) {
+          fileNameInput.focus();
+          return;
+        }
+        const file = currentFile();
+        file.name = name;
+        file.updatedAt = new Date().toISOString();
+        renderFiles();
+        fileSelect.value = file.id;
+        persistState();
+        saveStatus.textContent = "保存済み";
+        closeFileDialogPanel();
+      }
+
+      if (fileDialogMode === "move") {
+        const targetFolderId = moveTargetSelect.value;
+        if (!targetFolderId) {
+          moveTargetSelect.focus();
+          return;
+        }
+        if (executeMoveCurrentFile(targetFolderId)) {
+          closeFileDialogPanel();
+        }
+      }
+
+      if (fileDialogMode === "rename-folder") {
+        const name = fileNameInput.value.trim();
+        if (!name) {
+          fileNameInput.focus();
+          return;
+        }
+        const folder = currentFolder();
+        folder.name = name;
+        folder.updatedAt = new Date().toISOString();
+        renderFolders();
+        folderSelect.value = folder.id;
+        persistState();
+        saveStatus.textContent = "保存済み";
+        closeFileDialogPanel();
+      }
+
+      if (fileDialogMode === "move-folder") {
+        if (executeMoveCurrentFolder(moveTargetSelect.value)) {
+          closeFileDialogPanel();
+        }
+      }
+
+      if (fileDialogMode === "delete") {
+        executeDeleteCurrentFile();
+        closeFileDialogPanel();
+      }
+
+      if (fileDialogMode === "delete-folder") {
+        executeDeleteCurrentFolder();
+        closeFileDialogPanel();
+      }
+
+      if (fileDialogMode === "import-sync") {
+        applyImportSyncData();
+        closeFileDialogPanel();
+      }
+    }
+
+    function setChatImportOpen(isOpen) {
+      chatImportPanel.classList.toggle("open", isOpen);
+      openChatImport.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
+        chatImportText.focus();
+      }
+    }
+
+    function setSyncTextOpen(isOpen) {
+      if (isOpen) {
+        showSyncText("import");
+      } else {
+        closeSyncTextPanel();
+      }
+    }
+
+    function setGlossaryOpen(isOpen) {
+      glossaryPanel.classList.toggle("open", isOpen);
+      openGlossary.classList.toggle("active", isOpen);
+      openGlossary.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
+        termInput.focus();
+      }
+    }
+
+    function setNoteOpen(isOpen) {
+      notePopout.classList.toggle("open", isOpen);
+      openNote.classList.toggle("active", isOpen);
+      openNote.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
+        normalNote.focus();
+      }
+    }
+
+    function renderGlossary() {
+      glossaryList.innerHTML = "";
+
+      if (!state.glossary.length) {
+        const empty = document.createElement("p");
+        empty.className = "definition";
+        empty.textContent = "まだ単語が登録されていません。";
+        glossaryList.append(empty);
+        return;
+      }
+
+      state.glossary
+        .slice()
+        .sort((a, b) => a.term.localeCompare(b.term, "ja"))
+        .forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "word-card";
+
+          const header = document.createElement("header");
+          const term = document.createElement("span");
+          term.className = "term";
+          term.textContent = item.term;
+
+          const remove = document.createElement("button");
+          remove.className = "delete-button";
+          remove.type = "button";
+          remove.textContent = "削除";
+          remove.addEventListener("click", () => {
+            state.glossary = state.glossary.filter((entry) => entry.term !== item.term);
+            renderGlossary();
+            queueSave();
+          });
+
+          const definition = document.createElement("p");
+          definition.className = "definition";
+          definition.textContent = item.definition;
+
+          header.append(term, remove);
+          card.append(header, definition);
+          glossaryList.append(card);
+        });
+    }
+
+    function findTermAtPoint(event) {
+      const range = document.caretRangeFromPoint
+        ? document.caretRangeFromPoint(event.clientX, event.clientY)
+        : null;
+
+      if (!range || !range.startContainer || range.startContainer.nodeType !== Node.TEXT_NODE) {
+        return null;
+      }
+
+      const text = range.startContainer.textContent || "";
+      const offset = range.startOffset;
+      const orderedTerms = state.glossary
+        .filter((item) => item.term.trim())
+        .sort((a, b) => b.term.length - a.term.length);
+
+      for (const item of orderedTerms) {
+        const term = item.term.trim();
+        let start = text.indexOf(term);
+        while (start !== -1) {
+          const end = start + term.length;
+          if (offset >= start && offset <= end) {
+            return item;
+          }
+          start = text.indexOf(term, start + 1);
+        }
+      }
+
+      return null;
+    }
+
+    function showTooltip(item, event) {
+      tooltipTerm.textContent = item.term;
+      tooltipDefinition.textContent = item.definition;
+      tooltip.style.display = "block";
+
+      const margin = 14;
+      const rect = tooltip.getBoundingClientRect();
+      const x = Math.min(event.clientX + 16, window.innerWidth - rect.width - margin);
+      const y = Math.min(event.clientY + 18, window.innerHeight - rect.height - margin);
+      tooltip.style.left = `${Math.max(margin, x)}px`;
+      tooltip.style.top = `${Math.max(margin, y)}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.style.display = "none";
+    }
+
+    function normalizeChatText(text) {
+      return text
+        .replace(/\r\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function reflectChatText(mode) {
+      const text = normalizeChatText(chatImportText.value);
+      if (!text) {
+        return;
+      }
+
+      if (mode === "append" && editor.innerText.trim()) {
+        editor.innerText = `${editor.innerText.trimEnd()}\n\n${text}`;
+      } else {
+        editor.innerText = text;
+      }
+
+      syncCurrentFile();
+      persistState();
+      saveStatus.textContent = "保存済み";
+      setChatImportOpen(false);
+      editor.focus();
+    }
+
+    editor.addEventListener("input", queueSave);
+    normalNote.addEventListener("input", queueSave);
+
+    folderSelect.addEventListener("change", () => selectFolder(folderSelect.value));
+    folderActions.addEventListener("click", openFolderActionMenu);
+    fileSelect.addEventListener("change", () => selectFile(fileSelect.value));
+    fileActions.addEventListener("click", openFileActionMenu);
+    chooseNewFolder.addEventListener("click", createNewFolder);
+    chooseRenameFolder.addEventListener("click", renameCurrentFolder);
+    chooseMoveFolder.addEventListener("click", moveCurrentFolder);
+    chooseDeleteFolder.addEventListener("click", deleteCurrentFolder);
+    chooseNewFile.addEventListener("click", createNewFile);
+    chooseRenameFile.addEventListener("click", renameCurrentFile);
+    chooseMoveFile.addEventListener("click", moveCurrentFile);
+    chooseDeleteFile.addEventListener("click", deleteCurrentFile);
+    pushServerSync.addEventListener("click", pushSyncToServer);
+    pullServerSync.addEventListener("click", pullSyncFromServer);
+    exportData.addEventListener("click", exportSyncData);
+    importData.addEventListener("click", requestImportSyncData);
+    importDataFile.addEventListener("change", handleImportFile);
+    openSyncText.addEventListener("click", () => setSyncTextOpen(!syncTextPanel.classList.contains("open")));
+    closeSyncText.addEventListener("click", closeSyncTextPanel);
+    copySyncText.addEventListener("click", copySyncTextToClipboard);
+    loadSyncText.addEventListener("click", loadSyncTextFromTextarea);
+    closeFileDialog.addEventListener("click", closeFileDialogPanel);
+    cancelFileDialog.addEventListener("click", closeFileDialogPanel);
+    fileDialogForm.addEventListener("submit", submitFileDialog);
+
+    openChatImport.addEventListener("click", () => {
+      setChatImportOpen(!chatImportPanel.classList.contains("open"));
+    });
+
+    closeChatImport.addEventListener("click", () => setChatImportOpen(false));
+    replaceWithChat.addEventListener("click", () => reflectChatText("replace"));
+    appendChat.addEventListener("click", () => reflectChatText("append"));
+
+    openGlossary.addEventListener("click", () => {
+      setGlossaryOpen(!glossaryPanel.classList.contains("open"));
+    });
+
+    closeGlossary.addEventListener("click", () => setGlossaryOpen(false));
+
+    openNote.addEventListener("click", () => {
+      setNoteOpen(!notePopout.classList.contains("open"));
+    });
+
+    closeNote.addEventListener("click", () => setNoteOpen(false));
+
+    glossaryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const term = termInput.value.trim();
+      const definition = definitionInput.value.trim();
+
+      if (!term || !definition) {
+        return;
+      }
+
+      const existing = state.glossary.find((item) => item.term === term);
+      if (existing) {
+        existing.definition = definition;
+      } else {
+        state.glossary.push({ term, definition });
+      }
+
+      termInput.value = "";
+      definitionInput.value = "";
+      renderGlossary();
+      queueSave();
+      termInput.focus();
+    });
+
+    editor.addEventListener("mousemove", (event) => {
+      const item = findTermAtPoint(event);
+      if (item) {
+        showTooltip(item, event);
+      } else {
+        hideTooltip();
+      }
+    });
+
+    editor.addEventListener("mouseleave", hideTooltip);
+    editor.addEventListener("focus", hideTooltip);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        setChatImportOpen(false);
+        setGlossaryOpen(false);
+        setNoteOpen(false);
+        closeFileDialogPanel();
+        closeSyncTextPanel();
+        hideTooltip();
+      }
+    });
+
+    loadState();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
